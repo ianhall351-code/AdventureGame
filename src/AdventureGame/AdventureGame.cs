@@ -9,16 +9,21 @@ public class AdventureGame
 	public readonly string GET_LAMP = "L";
 	public readonly string GET_KEY = "K";
 	public readonly string OPEN_CHEST = "O";
+	public readonly string GO_EXIT = "E";
 	public readonly string QUIT = "Q";
 
 	private Adventurer adventurer;
 	private Room[,] dungeon;
 	private int aRow;
 	private int aCol;
+	private int grueRow;
+	private int grueCol;
 	private bool isChestOpen;
 	private bool hasPlayerQuit;
 	private bool isAdventureAlive;
+	private bool hasReachedExit;
 	private string lastDirection;
+	private int grueTurnCounter;
 
 	public AdventureGame()
 	{
@@ -53,51 +58,70 @@ public class AdventureGame
 
 		ShowGameOverScreen();
 	}
+	private void LoadDungeon(string filePath)
+	{
+		string[] lines = File.ReadAllLines(filePath);
+		int rows = 0, cols = 0;
+		int exitRow = 0, exitCol = 0;
+		int lampRow = 0, lampCol = 0;
+		int keyRow = 0, keyCol = 0;
+		int chestRow = 0, chestCol = 0;
 
+		foreach(string line in lines)
+		{
+			string[] parts = line.Split(' ');
+			if(parts[0] == "ROWS") rows = int.Parse(parts[1]);
+			else if(parts[0] == "COLS") cols = int.Parse(parts[1]);
+			else if(parts[0] == "ADVENTURER") { aRow = int.Parse(parts[1]); aCol = int.Parse(parts[2]); }
+			else if(parts[0] == "GRUE") { grueRow = int.Parse(parts[1]); grueCol = int.Parse(parts[2]); }
+			else if(parts[0] == "EXIT") { exitRow = int.Parse(parts[1]); exitCol = int.Parse(parts[2]); }
+			else if(parts[0] == "LAMP") { lampRow = int.Parse(parts[1]); lampCol = int.Parse(parts[2]); }
+			else if(parts[0] == "KEY") { keyRow = int.Parse(parts[1]); keyCol = int.Parse(parts[2]); }
+			else if(parts[0] == "CHEST") { chestRow = int.Parse(parts[1]); chestCol = int.Parse(parts[2]); }
+		}
+
+		dungeon = new Room[rows, cols];
+		int roomIndex = 0;
+		bool readingRooms = false;
+
+		foreach(string line in lines)
+		{
+			if(line == "ROOMS") { readingRooms = true; continue; }
+			if(!readingRooms) continue;
+
+			string[] parts = line.Split(' ');
+			Room r = new Room();
+			r.SetLit(parts[0] == "1");
+			r.SetNorth(parts[1] == "1");
+			r.SetSouth(parts[2] == "1");
+			r.SetEast(parts[3] == "1");
+			r.SetWest(parts[4] == "1");
+			r.SetDescription(parts[5]);
+
+			int row = roomIndex / cols;
+			int col = roomIndex % cols;
+			dungeon[row, col] = r;
+			roomIndex++;
+		}
+
+		dungeon[exitRow, exitCol].SetExit(true);
+		dungeon[lampRow, lampCol].SetLamp(true);
+		dungeon[keyRow, keyCol].SetKey(true);
+		dungeon[chestRow, chestCol].SetChest(true);
+	}
 	private void Init()
 	{
 		adventurer = new Adventurer();
 
-		Room r1 = new Room();
-		r1.SetLit(true);
-		r1.SetDescription("Room 1");
-		r1.SetSouth(true);
-		r1.SetEast(true);
-		r1.SetLamp(true);
-		r1.SetKey(true);
-
-		Room r2 = new Room();
-		r2.SetDescription("Room 2");
-		r2.SetSouth(true);
-		r2.SetWest(true);
-
-		Room r3 = new Room();
-		r3.SetLit(true);
-		r3.SetDescription("Room 3");
-		r3.SetNorth(true);
-		r3.SetEast(true);
-		r3.SetChest(true);
-
-
-		Room r4 = new Room();
-		r4.SetDescription("Room 4");
-		r4.SetNorth(true);
-		r4.SetWest(true);
-
-		dungeon = new Room[,]
-		{
-			{ r1, r2 },
-			{ r3, r4 }
-		};
-
-		aRow = 1;
-		aCol = 0;
-
 		isChestOpen = false;
 		hasPlayerQuit = false;
 		isAdventureAlive = true;
+		hasReachedExit = false;
+		grueTurnCounter = 0;
 
 		lastDirection = string.Empty;
+
+		LoadDungeon("dungeon1.txt");
 	}
 
 	private void ShowGameStartScreen()
@@ -123,7 +147,7 @@ public class AdventureGame
 	{
 		string options = ""
 		+ $"GO NORTH [{GO_NORTH}] | GO EAST [{GO_EAST}] | GET LAMP [{GET_LAMP}] | OPEN CHEST [{OPEN_CHEST}]\n"
-		+ $"GO SOUTH [{GO_SOUTH}] | GO WEST [{GO_WEST}] | GET KEY  [{GET_KEY}] | QUIT       [{QUIT}]\n"
+		+ $"GO SOUTH [{GO_SOUTH}] | GO WEST [{GO_WEST}] | GET KEY  [{GET_KEY}] | GO EXIT    [{GO_EXIT}] | QUIT [{QUIT}]\n"
 		+ $"> ";
 
 		Console.Write(options);
@@ -136,7 +160,7 @@ public class AdventureGame
 
 	private bool IsValidInput(string input)
 	{
-		string[] validInputs = { GO_NORTH, GO_SOUTH, GO_EAST, GO_WEST, GET_LAMP, GET_KEY, OPEN_CHEST, QUIT };
+		string[] validInputs = { GO_NORTH, GO_SOUTH, GO_EAST, GO_WEST, GET_LAMP, GET_KEY, OPEN_CHEST, GO_EXIT, QUIT };
 
 		if(!validInputs.Contains(input))
 		{
@@ -182,23 +206,47 @@ public class AdventureGame
 		}
 		else if(input == OPEN_CHEST)
 		{
-			OpenChest(r);
+    		OpenChest(r);
+		}
+		else if(input == GO_EXIT)
+		{
+    		GoExit(r);
 		}
 		else// if(input == QUIT)
 		{
 			Quit();
 		}
 	}
-
 	private void UpdateGameState()
 	{
+		if(isChestOpen)
+		{
+			grueTurnCounter++;
+			if(grueTurnCounter % 3 == 0)
+			{
+				MoveGrue();
+			}
+		}
 
+		if(grueRow == aRow && grueCol == aCol && isChestOpen)
+		{
+			Console.WriteLine("The Grue found you and ate you alive!");
+			isAdventureAlive = false;
+		}
+	}
+	private void MoveGrue()
+	{
+    	if(grueRow < aRow) grueRow++;
+    	else if(grueRow > aRow) grueRow--;
+
+    	if(grueCol < aCol) grueCol++;
+    	else if(grueCol > aCol) grueCol--;
 	}
 
 	private bool IsGameOver()
 	{
-		return isChestOpen || hasPlayerQuit || !isAdventureAlive;
-	}
+    	return hasReachedExit || hasPlayerQuit || !isAdventureAlive;
+	}	
 
 	private void ShowGameOverScreen()
 	{
@@ -303,6 +351,26 @@ public class AdventureGame
 		{
 			Console.WriteLine("There is no chest in this room.");
 		}
+	}
+
+	private void GoExit(Room r)
+	{
+    	if(r.HasExit())
+		{
+        	if(isChestOpen)
+        	{
+            Console.WriteLine("You escaped the dungeon! You win!");
+            hasReachedExit = true;
+        	}
+        	else
+        	{
+            	Console.WriteLine("You need to find the treasure first!");
+        	}
+   		}
+		else
+    	{
+        	Console.WriteLine("There is no exit in this room.");
+    	}
 	}
 
 	private void Quit()

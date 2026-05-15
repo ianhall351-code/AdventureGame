@@ -1,0 +1,73 @@
+ROWS 8
+COLS 8
+ADVENTURER 7 0
+GRUE 7 7
+LAMP 6 0
+KEY 6 1
+CHEST 1 6
+EXIT 0 0
+ROOMS
+1 0 1 1 0 Room_1_1
+0 0 1 1 1 Room_1_2
+0 0 1 1 1 Room_1_3
+0 0 1 1 1 Room_1_4
+0 0 1 1 1 Room_1_5
+0 0 1 1 1 Room_1_6
+0 0 1 1 1 Room_1_7
+1 0 1 0 1 Room_1_8
+0 1 1 1 0 Room_2_1
+0 1 1 1 1 Room_2_2
+0 1 1 1 1 Room_2_3
+0 1 1 1 1 Room_2_4
+0 1 1 1 1 Room_2_5
+0 1 1 1 1 Room_2_6
+0 1 1 1 1 Room_2_7
+0 1 1 0 1 Room_2_8
+0 1 1 1 0 Room_3_1
+0 1 1 1 1 Room_3_2
+0 1 1 1 1 Room_3_3
+0 1 1 1 1 Room_3_4
+0 1 1 1 1 Room_3_5
+0 1 1 1 1 Room_3_6
+0 1 1 1 1 Room_3_7
+0 1 1 0 1 Room_3_8
+0 1 1 1 0 Room_4_1
+0 1 1 1 1 Room_4_2
+0 1 1 1 1 Room_4_3
+0 1 1 1 1 Room_4_4
+0 1 1 1 1 Room_4_5
+0 1 1 1 1 Room_4_6
+0 1 1 1 1 Room_4_7
+0 1 1 0 1 Room_4_8
+0 1 1 1 0 Room_5_1
+0 1 1 1 1 Room_5_2
+0 1 1 1 1 Room_5_3
+0 1 1 1 1 Room_5_4
+0 1 1 1 1 Room_5_5
+0 1 1 1 1 Room_5_6
+0 1 1 1 1 Room_5_7
+0 1 1 0 1 Room_5_8
+0 1 1 1 0 Room_6_1
+0 1 1 1 1 Room_6_2
+0 1 1 1 1 Room_6_3
+0 1 1 1 1 Room_6_4
+0 1 1 1 1 Room_6_5
+0 1 1 1 1 Room_6_6
+0 1 1 1 1 Room_6_7
+0 1 1 0 1 Room_6_8
+1 1 1 1 0 Room_7_1
+0 1 1 1 1 Room_7_2
+0 1 1 1 1 Room_7_3
+0 1 1 1 1 Room_7_4
+0 1 1 1 1 Room_7_5
+0 1 1 1 1 Room_7_6
+0 1 1 1 1 Room_7_7
+0 1 1 0 1 Room_7_8
+1 1 0 1 0 Room_8_1
+0 1 0 1 1 Room_8_2
+0 1 0 1 1 Room_8_3
+0 1 0 1 1 Room_8_4
+0 1 0 1 1 Room_8_5
+0 1 0 1 1 Room_8_6
+0 1 0 1 1 Room_8_7
+1 1 0 0 1 Room_8_8

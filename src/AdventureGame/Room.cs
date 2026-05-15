@@ -11,7 +11,7 @@ public class Room
 	private bool hasSouth;
 	private bool hasEast;
 	private bool hasWest;
-
+	private bool hasExit;
 	private string description;
 
 	public Room()
@@ -24,6 +24,7 @@ public class Room
 		SetSouth(false);
 		SetEast(false);
 		SetWest(false);
+		SetExit(false);
 		SetDescription(string.Empty);
 	}
 
@@ -66,7 +67,10 @@ public class Room
 	{
 		return hasWest;
 	}
-
+	public bool HasExit()
+	{
+		return hasExit;
+	}
 	public string GetDescription()
 	{
 		return description;
@@ -111,6 +115,10 @@ public class Room
 	public void SetWest(bool b)
 	{
 		hasWest = b;
+	}
+	public void SetExit(bool b)
+	{
+		hasExit = b;
 	}
 
 	public void SetDescription(string d)
